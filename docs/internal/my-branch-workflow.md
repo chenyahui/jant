@@ -180,13 +180,12 @@ mise run docker-up
 
 正式环境位于 `193.112.18.149`，主域名为 `cyhone.com`。
 Caddy 处理 HTTPS 和证书续期，Jant 容器只监听服务器的 `127.0.0.1:3000`。
-`www.cyhone.com` 和 `jant.cyhone.com` 的网页请求跳转到主域名，并保留路径和查询参数。
-旧子域名的 Feed、API 和就绪检查仍由 Jant 处理，已有订阅的条目 ID 因此保持一致。
+`www.cyhone.com` 跳转到主域名，并保留路径和查询参数。
 服务器通过 Caddy 转发的请求识别域名，`.env` 保留 `TRUST_PROXY=true`。
 
 旧订阅地址 `/atom.xml` 通过 Jant 的自定义 URL 永久重定向到 `/feed`。
 已迁入 Jant 的内容需要兼容旧链接时，在 Jant 的「设置 → 高级 → 自定义 URL」中添加永久重定向。
-DNSPod 中 `@` 和 `www` 都指向 `jant.cyhone.com`，由该子域名的 A 记录指向服务器。
+DNSPod 中 `@` 和 `www` 都通过 A 记录直接指向正式服务器。
 切换前的 Caddy 配置和站点环境配置保存在 `/opt/jant-production/backups/domain-20261127T142501/`。
 如需恢复旧博客，先恢复主域名和 `www` 的原 EdgeOne CNAME，再还原服务器配置。
 

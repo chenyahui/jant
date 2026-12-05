@@ -12,14 +12,3 @@ cyhone.com {
 www.cyhone.com {
 	redir https://cyhone.com{uri} 308
 }
-
-jant.cyhone.com {
-	@compatibility path_regexp ^(/api/|/\.well-known/oauth-|/readyz$)|/feed/?$
-	handle @compatibility {
-		import jant_upstream
-	}
-
-	handle {
-		redir https://cyhone.com{uri} 308
-	}
-}
