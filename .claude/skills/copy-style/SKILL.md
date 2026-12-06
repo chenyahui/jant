@@ -54,7 +54,12 @@ none of it. The tell is a beat: reveal, pause, payoff.
 Substantive paragraphs survive; the model takes over in the connective tissue. House pattern for a
 list intro is _count, don't console_:
 
-✅ 在 Jant 中，帖子有三种可见性，默认是 Latest：
+✅ 发布和推送彼此独立。帖子有四种可见性：
+
+**House voice (Blot.im / Bear Blog)**: product docs (everything outside `why-blog.md`) use a calm,
+plain, product-first voice — no founder diary (`我以前……`, personal blog links), no bureaucratic
+jargon (`涉及账号和凭据的步骤`), no negative triad slogans (`没有 X，没有 Y，没有 Z`), and no
+PRD-spec dumps in overview pages. State what it is and how it works directly.
 
 Then three habits to break:
 
@@ -69,6 +74,18 @@ Then three habits to break:
 
 Give clauses after a colon or dash **one grammatical shape**, or split the sentence. Four different
 shapes strung with commas is a feature list smuggled into prose.
+
+Also watch for **second-generation AI tells** (passing `check-copy` does not catch these):
+
+- **No personification or clever metaphors for mechanics**: state the mechanism directly instead of
+  parables (`目录从你的 feed 里读取答案`, `提早打招呼也没有损失`, `十年后含义依旧的地址`).
+- **Write Chinese and English natively, never translate word-for-word**: drop English abstract
+  subjects and literal phrasing (`落到…归档页`, `放得下，会整个显示`, `由目录所在的地方回答`).
+  Lead with the rule or result, then conditions and edge cases.
+- **No defensive design commentary in How-to / Reference**: state behavior, defaults, and limits;
+  do not repeat product slogans across pages.
+- **One home per concept**: cover a topic once on its own page; elsewhere give one line + link.
+- **No redundant `——` restatements**: if the second half repeats the first half, delete it.
 
 ## 中文
 

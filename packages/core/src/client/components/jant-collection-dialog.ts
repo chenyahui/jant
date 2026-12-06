@@ -469,13 +469,7 @@ export class JantCollectionDialog extends LitElement {
 
   // --- Save ----------------------------------------------------------------
 
-  /**
-   * Why this cannot be saved yet, or null when it can.
-   *
-   * One answer for the Save button, the Enter key, and the error line: a button
-   * greyed out for a reason the author is never told is the usual way this
-   * goes wrong, so the reason is always the message they would have got.
-   */
+  /** Why this cannot be saved yet, or null when it can. */
   #blockingIssue(): string | null {
     if (!this._title.trim() || !this._slug) {
       return this.labels.titleAndLinkRequired;
@@ -544,15 +538,14 @@ export class JantCollectionDialog extends LitElement {
   // --- Keyboard ------------------------------------------------------------
 
   /**
-   * Escape and Enter, handled on the component rather than only on the
-   * `<dialog>`.
-   *
-   * A native `cancel` event is not reliable here: the description editor
-   * intercepts `keydown`, so Escape inside it never reaches the dialog. The
-   * component-level handler is what actually holds.
+   * Handle Escape and Cmd/Ctrl+Enter on the component because the description
+   * editor can intercept Escape before the browser dispatches a dialog `cancel`
+   * event. Bare Enter never submits so multi-field editing is not interrupted.
    */
   #onKeydown = (event: KeyboardEvent) => {
     if (!this._open) return;
+    // Let IME consume keys during composition (e.g. CJK candidate selection).
+    if (event.isComposing || event.keyCode === 229) return;
 
     if (event.key === "Escape") {
       event.preventDefault();
@@ -561,12 +554,14 @@ export class JantCollectionDialog extends LitElement {
       return;
     }
 
-    if (event.key === "Enter") {
-      const target = event.target as HTMLElement | null;
-      // Enter inside the description is a new paragraph, not a submit.
-      if (target?.isContentEditable) return;
-      if (target?.tagName === "TEXTAREA") return;
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key === "Enter"
+    ) {
       event.preventDefault();
+      event.stopPropagation();
       void this.#save();
     }
   };

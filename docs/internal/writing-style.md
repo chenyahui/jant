@@ -67,7 +67,7 @@ connective tissue. Audit those lines first.
 The house pattern for a list intro is **count, don't console**:
 
 ❌ 帖子默认就发到首页 Latest，什么都不用选。只有想让某条安静一点、或者想把它推给订阅者时，才需要动这一项：
-✅ 在 Jant 中，帖子有三种可见性，默认是 Latest：
+✅ 发布和推送彼此独立。帖子有四种可见性：
 
 Reassurance the reader never asked for, a metaphor standing in for `Hidden from Latest` three
 lines below, and a vague verb — replaced by a number.
@@ -76,9 +76,8 @@ lines below, and a vague verb — replaced by a number.
 setup-then-reverse: the text voices a dismissal on the reader's behalf so it can knock it down.
 
 ❌ 这个选项看起来很小，但没有它，这些内容我根本不会发。
-✅ 没有这个选项，很多内容我应该并不会发。
 
-The concrete half was always the good half. `看起来很小，但` was scaffolding.
+State the concrete behavior or consequence directly instead of building up to it with `看起来很小，但`.
 
 **An antithesis must pay its way.** `A，不是 B` earns its place when B is a real alternative the
 reader might have assumed — `/en/settings 是 404，不是英文版后台` corrects a live expectation. It
@@ -90,23 +89,43 @@ is filler when B restates the clause before it.
 Ask: does the "not B" half tell the reader anything they did not already have? Eleven of the
 thirteen `不是` constructions in this repo pass that test. Do not go hunting for them.
 
-**Emphasis machinery.** `V 的是 N` alone is ordinary Chinese — `运行的是同一份代码` is correct, and
-nineteen such sentences here are fine. What reads as machine-written is the stack: a cleft, plus a
-measure word staging a reveal, plus a short standalone verdict as the payoff. This paragraph had
-all of it, and is where most of this document came from:
+**Emphasis machinery and negative triads.** `V 的是 N` alone is ordinary Chinese — `运行的是同一份代码`
+is correct. What reads as machine-written is the stack: a cleft, plus a measure word staging a
+reveal, plus a short standalone verdict as the payoff, OR the ubiquitous AI negative triad
+(`A 两样都不做：没有 X，没有 Y，没有 Z`).
 
-❌ 传统博客给你一张表单：标题、正文、分类、标签、摘要、SEO、封面图。这是管理内容的界面，不是写东西的界面。Jant 的发布体验更接近 Tumblr, Twitter, 标题可选，随时追加成 Thread，发布只需要一个步骤。
-✅ 传统博客一般会给你提供这样一个管理内容的表单：标题、正文、分类、标签、摘要、SEO、封面图。但是 Jant 借鉴的是更加具有人体工学的 Tumblr / Twitter 界面：博客首页快速发布，标题可选，同时支持 Reply 串成 Thread，这样事后可以持续完善。
+❌ Jant 两样都不做：没有关注者，没有点赞，没有算法信息流。
+✅ Jant 按这个原则设计为纯个人发布工具，不包含关注、点赞或推荐算法。
 
-Four repairs. Fold the verdict into the noun phrase (`管理内容的表单`) instead of dropping it as a
-separate beat. Let the sentence hedge the way speech does (`一般会`). Join the contrast with a
-connective (`但是`) rather than juxtaposing. And give the clauses after the colon one shape —
-the ❌ version strings four different grammatical shapes together, which is a feature list smuggled
-into prose. Watch for that after an em-dash especially: the dash promises elaboration and gets
-filled with specs.
+**Plain mechanism over persona or PRD dumps (house voice: Blot.im / Bear Blog).** Product docs
+(everything outside `why-blog.md`) speak from the product's perspective, not the founder's diary —
+no `"我以前用……"`, `"我自己的用法是"`, or links to the author's personal blog. State what the
+product is and how it works directly, with zero emotional buildup and zero bureaucratic manual
+jargon (`涉及账号和凭据的步骤`). Do not dump eight unrelated PRD acceptance rules into one overview
+paragraph (`人工维护……大约 24 小时……目前只收录中文……`): put the core behavior in the overview and
+leave operational details to the dedicated page.
 
-What the rewrite bought: `博客首页` (the fact that actually opposes a backend form),
-`更加具有人体工学的` (why Tumblr), `这样事后可以持续完善` (what threading is for).
+**Second-generation AI tells (pseudo-minimalist prose & translationese).** Passing `check-copy`
+only removes marketing fluff. Models asked to write "concise" docs fall into a quieter set of
+habits that still read machine-written:
+
+- **No personification or clever metaphors for mechanics.** Say how the system works, not a parable
+  about it. Avoid lines like `目录从你的 feed 里读取答案，从没被问过的站点也就没有给出答案`,
+  `提早打招呼也没有损失`, `查本页这张完整的地图`, or `想要一个十年后含义依旧的地址`. State the
+  behavior directly: `默认不收录；开启后目录才会抓取你的 feed`.
+- **Write Chinese as Chinese, not translated English.** Do not carry over English abstract
+  subjects (`the directory reads…`, `this page answers…`), literal prepositions (`falls through to`
+  → `落到…归档页`), or terse English cadence that becomes cryptic in Chinese (`放得下，会整个显示`,
+  `同一套折法`). State the rule or outcome first, then conditions and exceptions.
+- **No unsolicited design defenses in How-to or Reference.** Explain what a feature does, its
+  inputs, defaults, and edge cases. Do not pad every behavior with a philosophical justification
+  or repeat product mottos (`没有计数，没有排名`) across unrelated docs.
+- **One home per concept.** Do not re-explain Featured vs. Latest, Discover, or migration from
+  scratch in five documents. State the one relevant fact for the current task and link to the
+  canonical page.
+- **Keep dashes and colons in check.** If a clause after `——` or `:` merely restates the first
+  half in other words, delete it. Do not chain four clauses with commas when a short second
+  sentence or a list is clearer.
 
 ## 5. Terminology
 

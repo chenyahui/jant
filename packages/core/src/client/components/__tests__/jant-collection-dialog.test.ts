@@ -240,6 +240,37 @@ describe("JantCollectionDialog", () => {
     );
   });
 
+  it.each(["title", "slug", "sort"])(
+    "leaves the create dialog open on Enter in the %s field",
+    async (field) => {
+      const element = mountDialog();
+      void element.open({});
+      await settle(element);
+      await typeTitle(element, "Reading");
+
+      if (field === "slug") {
+        findButton(element, "Edit link")?.click();
+        await settle(element);
+      }
+      expect(findButton(element, "Save")?.disabled).toBe(false);
+      const control = element.querySelector(`[data-field='${field}']`);
+      if (!control) throw new Error(`Expected the ${field} field`);
+      const keydown = new KeyboardEvent("keydown", {
+        key: "Enter",
+        bubbles: true,
+        cancelable: true,
+      });
+      control.dispatchEvent(keydown);
+      await settle(element);
+
+      expect(keydown.defaultPrevented).toBe(false);
+      expect(
+        requests.find((request) => request.method === "POST"),
+      ).toBeUndefined();
+      expect(element.querySelector("dialog")?.open).toBe(true);
+    },
+  );
+
   it("creates a collection and reports where it landed", async () => {
     const element = mountDialog();
     const result = element.open({});
@@ -324,6 +355,63 @@ describe("JantCollectionDialog", () => {
     await element.updateComplete;
 
     await expect(result).resolves.toEqual({ changed: false });
+    expect(requests.some((request) => request.method === "POST")).toBe(false);
+  });
+
+  it("saves on Cmd/Ctrl+Enter", async () => {
+    const element = mountDialog();
+    const result = element.open({});
+    await settle(element);
+    await typeTitle(element, "Reading");
+
+    element
+      .querySelector<HTMLInputElement>("[data-field='title']")
+      ?.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          metaKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    await settle(element);
+
+    expect(requests.some((request) => request.method === "POST")).toBe(true);
+    await expect(result).resolves.toEqual({
+      changed: true,
+      collection: { id: "col_new", slug: "reading", title: "Reading" },
+    });
+  });
+
+  it("ignores Escape and Cmd/Ctrl+Enter during IME composition", async () => {
+    const element = mountDialog();
+    void element.open({});
+    await settle(element);
+    await typeTitle(element, "Reading");
+
+    const input = element.querySelector<HTMLInputElement>(
+      "[data-field='title']",
+    );
+    input?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    input?.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Enter",
+        metaKey: true,
+        isComposing: true,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await settle(element);
+
+    expect(element.querySelector("dialog")?.open).toBe(true);
     expect(requests.some((request) => request.method === "POST")).toBe(false);
   });
 });

@@ -668,6 +668,8 @@ export class JantSmartCollectionDialog extends LitElement {
 
   #onKeydown = (event: KeyboardEvent) => {
     if (!this._open) return;
+    // Let IME consume keys during composition (e.g. CJK candidate selection).
+    if (event.isComposing || event.keyCode === 229) return;
 
     if (event.key === "Escape") {
       event.preventDefault();
@@ -687,18 +689,14 @@ export class JantSmartCollectionDialog extends LitElement {
       return;
     }
 
-    if (event.key === "Enter") {
-      const target = event.target as HTMLElement | null;
-      if (target?.tagName === "TEXTAREA") return;
-      if (target?.hasAttribute("data-year-input")) return;
-      if (target?.hasAttribute("data-collection-search")) return;
-      if (
-        target?.tagName === "BUTTON" &&
-        !target.hasAttribute("data-save-btn")
-      ) {
-        return;
-      }
+    if (
+      (event.metaKey || event.ctrlKey) &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key === "Enter"
+    ) {
       event.preventDefault();
+      event.stopPropagation();
       void this.#save();
     }
   };
@@ -1051,7 +1049,6 @@ export class JantSmartCollectionDialog extends LitElement {
             <button
               type="button"
               class="btn"
-              data-save-btn
               ?disabled=${this._saving || this.#blockingIssue() !== null}
               @click=${() => void this.#save()}
             >
