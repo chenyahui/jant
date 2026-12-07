@@ -117,7 +117,7 @@ GitHub 锁定了 `main`，并允许从 `jant-me/jant` 同步 fork。`my-release`
 
 ### 在本机发布
 
-确认 `docker buildx version` 可用。Apple 芯片的 Mac 需要在 Docker 虚拟机中启用 x86_64 模拟。
+确认 `docker buildx version` 可用。Apple 芯片的 Mac 使用 ARM64 编译应用，Docker 虚拟机仍需启用 x86_64 模拟来打包 amd64 运行时依赖。
 在当前终端导出 `TCR_USERNAME` 和 `TCR_PASSWORD`，切换到 `my-release` 后执行：
 
 ```bash

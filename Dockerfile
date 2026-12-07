@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:24-bookworm-slim AS build
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS build
 
 ARG JANT_BUILD_ID=""
 
@@ -18,7 +18,26 @@ COPY . .
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter @jant/core i18n:compile
 RUN pnpm --filter @jant/core build
-RUN pnpm --filter @jant/core deploy --legacy --prod /app
+
+# Lingui and Vite run on the builder's native architecture. Package on the
+# target architecture so better-sqlite3 installs the binary the image needs.
+FROM node:24-bookworm-slim AS package
+
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+
+RUN corepack enable
+
+WORKDIR /src
+
+COPY . .
+COPY --from=build /src/packages/core/dist packages/core/dist
+COPY --from=build /src/packages/core/src packages/core/src
+
+# The workspace build already ran prepare. Production dependencies still
+# need their install scripts on the target architecture.
+RUN npm --prefix packages/core pkg delete scripts.prepare \
+  && pnpm --config.inject-workspace-packages=true --filter @jant/core deploy --prod /app
 
 FROM node:24-bookworm-slim AS runtime
 
@@ -34,7 +53,7 @@ WORKDIR /app
 RUN mkdir -p /app /var/lib/jant \
   && chown node:node /app /var/lib/jant
 
-COPY --from=build --chown=node:node /app /app
+COPY --from=package --chown=node:node /app /app
 
 # `jant` on the PATH, as docs/cli.md says: `docker exec … jant migrate`.
 RUN ln -s /app/bin/jant.js /usr/local/bin/jant
