@@ -96,6 +96,7 @@ export const PUBLIC_ENV_OUTSIDE_CONFIG_FIELDS = [
  * service's configuration.
  */
 export const INTERNAL_BINDINGS = [
+  "AI",
   "DB",
   "R2",
   "NODE_DATABASE",
@@ -141,6 +142,13 @@ export const UNDOCUMENTED_API_ROUTES = [
   "POST /api/settings/discovery/slash-command",
   // The editor rehosting a pasted image.
   "POST /api/uploads/sideload",
+  // The /wander reading page and /settings/wander indexing runner.
+  "GET /api/wander/continue",
+  "GET /api/wander/forks",
+  "GET /api/wander/from",
+  "GET /api/wander/shuffle",
+  "GET /api/wander/step",
+  "POST /api/wander/index-batch",
 ];
 
 /** A kind of file `site export` writes fields into. */

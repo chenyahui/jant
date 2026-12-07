@@ -34,4 +34,7 @@ declare const __JANT_VERSION__: string;
 
 installPrefixedFetch();
 observeCodeHighlighting();
+if (document.querySelector("[data-wander-page]")) {
+  void import("./client/wander.js");
+}
 document.documentElement.dataset.jantVersion = __JANT_VERSION__;

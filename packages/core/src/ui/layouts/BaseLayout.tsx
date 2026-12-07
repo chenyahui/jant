@@ -24,6 +24,7 @@ import { getJantIconHref } from "../../lib/jant-branding.js";
 import { getPublicUrlForProvider } from "../../lib/image.js";
 import { getThemeBrowserColors, resolveBuiltinTheme } from "../../lib/theme.js";
 import { toAbsoluteAssetUrl, toPublicPath } from "../../lib/url.js";
+import { shouldShowWanderNavItem } from "../../lib/wander-access.js";
 import type { LanguageAlternate } from "../../lib/view-language.js";
 import { toLanguagePrefix } from "../../i18n/locales.js";
 import {
@@ -37,6 +38,7 @@ import {
   CLIENT_CSS_FILE,
   CLIENT_JS_FILE,
   CLIENT_SHARE_CSS_FILE,
+  CLIENT_WANDER_CSS_FILE,
   CORE_VERSION,
 } from "../../lib/version.js";
 import { IS_VITE_DEV } from "../../lib/build-env.js";
@@ -300,6 +302,14 @@ export const BaseLayout: FC<PropsWithChildren<BaseLayoutProps>> = ({
   const shareStylesheetPath = IS_VITE_DEV
     ? assetPath("/src/style-share.css")
     : toPublicAssetPath(CLIENT_SHARE_CSS_FILE, assetBasePath);
+  // `/wander` has its own reading walk and interactive crossroads layout; keep
+  // its stylesheet off every other public page's critical path.
+  const wanderStylesheetPath =
+    page === "wander"
+      ? IS_VITE_DEV
+        ? assetPath("/src/style-wander.css")
+        : toPublicAssetPath(CLIENT_WANDER_CSS_FILE, assetBasePath)
+      : null;
   const clientScriptPath = IS_VITE_DEV
     ? resolvedClientBundle === "full"
       ? assetPath("/src/client-auth.ts")
@@ -401,6 +411,10 @@ export const BaseLayout: FC<PropsWithChildren<BaseLayoutProps>> = ({
       : { href: latestFeedHref, title: latestFeedTitle };
   const pageFeedHref = feedsEnabled ? pageFeed?.href.trim() || null : null;
   const pageFeedTitle = pageFeed?.title?.trim() || undefined;
+  const wanderPath =
+    appConfig && shouldShowWanderNavItem(appConfig, Boolean(isAuthenticated))
+      ? toPublicPath("/wander", viewBasePath || sitePathPrefix)
+      : undefined;
 
   return (
     <>
@@ -416,6 +430,7 @@ export const BaseLayout: FC<PropsWithChildren<BaseLayoutProps>> = ({
         data-asset-base-path={assetBasePath}
         data-media-base={mediaBase}
         data-share-stylesheet={shareStylesheetPath}
+        data-wander-path={wanderPath}
       >
         <head>
           <meta charset="UTF-8" />
@@ -592,6 +607,9 @@ export const BaseLayout: FC<PropsWithChildren<BaseLayoutProps>> = ({
           />
           {cjkStylesheetPath && (
             <link rel="stylesheet" href={cjkStylesheetPath} />
+          )}
+          {wanderStylesheetPath && (
+            <link rel="stylesheet" href={wanderStylesheetPath} />
           )}
           {authorStylesheetPath && (
             <link rel="stylesheet" href={authorStylesheetPath} />
