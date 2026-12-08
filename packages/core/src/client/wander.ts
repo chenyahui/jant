@@ -7,12 +7,13 @@
  *   the chosen post below a time-gap connector into the left-aligned trail,
  *   and deals 2 fresh full-card forks beneath it.
  * - `Other paths` refreshes just the 2 fork cards for the current stop.
- * - Top eyebrow quietly grows into clickable YYYY.MM trail breadcrumbs.
+ * - Top eyebrow stays quiet, surfacing "On this day · YYYY" only when the opening stop falls on today's date in an earlier year.
  * - `Shuffle` / `Somewhere else` (or `R`) cross-fades to a fresh opening stop.
  * - Pivots in place when the reader triggers `Wander from here` from a post's menu.
  */
 
 import { hydratePartial } from "./hydrate-partial.js";
+import { openWanderShareImage, warmShareImage } from "./share-launch.js";
 
 const SEEN_STORAGE_KEY = "jant:wander:seen";
 const MAX_SEEN = 80;
@@ -122,9 +123,7 @@ function initWanderPage(): void {
 
   const trail = root.querySelector<HTMLElement>("[data-wander-trail]");
   const forksSlot = root.querySelector<HTMLElement>("[data-wander-forks-slot]");
-  const breadcrumb = root.querySelector<HTMLElement>(
-    "[data-wander-breadcrumb]",
-  );
+  const otdBanner = root.querySelector<HTMLElement>("[data-wander-otd-banner]");
   if (!trail || !forksSlot) return;
 
   const rootEl = root;
@@ -136,6 +135,7 @@ function initWanderPage(): void {
   ).replace(/\/+$/, "");
 
   let busy = false;
+  let shareWarmed = false;
   // Track fork IDs already skipped on the current stop so "Other paths" deals fresh cards.
   const skippedForksForStop = new Set<string>();
 
@@ -185,82 +185,45 @@ function initWanderPage(): void {
     window.requestAnimationFrame(() => syncForkCardOverflows(forksSlotEl));
   }
 
-  function renderBreadcrumb(): void {
-    if (!breadcrumb) return;
-    const stops = getStops();
-    if (stops.length === 0) {
-      breadcrumb.hidden = true;
+  function syncOnThisDayBanner(): void {
+    if (!otdBanner) return;
+    const first = getStops()[0];
+    const isOtd = first?.dataset.wanderOtd === "1";
+    const meta = first?.dataset.wanderOpeningMeta || "";
+    if (!isOtd || !meta) {
+      otdBanner.hidden = true;
+      otdBanner.replaceChildren();
       return;
     }
+    otdBanner.hidden = false;
+    const dot = document.createElement("span");
+    dot.className = "wander-otd-dot";
+    dot.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.className = "wander-otd-label";
+    label.textContent = meta;
+    otdBanner.replaceChildren(dot, label);
+  }
 
-    if (stops.length === 1) {
-      const only = stops[0];
-      const isOtd = only?.dataset.wanderOtd === "1";
-      if (!isOtd) {
-        breadcrumb.hidden = true;
-        breadcrumb.replaceChildren();
-        return;
-      }
-      breadcrumb.hidden = false;
-      const dot = document.createElement("span");
-      dot.className = "wander-trail-dot wander-trail-dot-otd";
-      dot.setAttribute("aria-hidden", "true");
-      const label = document.createElement("span");
-      label.className = "wander-trail-origin";
-      label.textContent = only?.dataset.wanderOpeningMeta || "";
-      breadcrumb.replaceChildren(dot, label);
-      return;
+  function syncShareButton(): void {
+    const shareBar = rootEl.querySelector<HTMLElement>(
+      "[data-wander-share-bar]",
+    );
+    if (!shareBar) return;
+    const count = getStops().length;
+    const canShare = count >= 2;
+    shareBar.hidden = !canShare;
+    if (canShare && !shareWarmed) {
+      shareWarmed = true;
+      warmShareImage();
     }
-
-    breadcrumb.hidden = false;
-
-    const frag = document.createDocumentFragment();
-    const visibleStops = stops.length > 6 ? stops.slice(-6) : stops;
-    if (stops.length > 6) {
-      const ellipsis = document.createElement("span");
-      ellipsis.className = "wander-trail-sep";
-      ellipsis.setAttribute("aria-hidden", "true");
-      ellipsis.textContent = "…";
-      frag.appendChild(ellipsis);
-    }
-
-    visibleStops.forEach((stop, idx) => {
-      const isLast = idx === visibleStops.length - 1;
-      const stopId = stop.dataset.wanderStop ?? "";
-      const dateLabel = stop.dataset.wanderTrailDate || "•";
-
-      if (idx > 0 || stops.length > 6) {
-        const sep = document.createElement("span");
-        sep.className = "wander-trail-sep";
-        sep.setAttribute("aria-hidden", "true");
-        sep.textContent = "→";
-        frag.appendChild(sep);
-      }
-
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `wander-trail-crumb${isLast ? " wander-trail-crumb-current" : ""}`;
-      btn.dataset.wanderJump = stopId;
-      if (isLast) {
-        const dot = document.createElement("span");
-        dot.className = "wander-trail-dot";
-        dot.setAttribute("aria-hidden", "true");
-        btn.appendChild(dot);
-      }
-      const text = document.createElement("span");
-      text.textContent = dateLabel;
-      btn.appendChild(text);
-      frag.appendChild(btn);
-    });
-
-    breadcrumb.replaceChildren(frag);
   }
 
   function setBusy(state: boolean, activeEl?: HTMLElement | null): void {
     busy = state;
     rootEl
       .querySelectorAll<HTMLButtonElement>(
-        "[data-wander-shuffle], [data-wander-refresh-forks], [data-wander-alt]",
+        "[data-wander-shuffle], [data-wander-share], [data-wander-refresh-forks], [data-wander-alt]",
       )
       .forEach((btn) => {
         btn.disabled = state;
@@ -278,7 +241,12 @@ function initWanderPage(): void {
       });
   }
 
-  observeStops(getStops());
+  const initialStops = getStops();
+  observeStops(initialStops);
+  if (initialStops.length > 1) {
+    syncOnThisDayBanner();
+  }
+  syncShareButton();
   window.requestAnimationFrame(() => syncForkCardOverflows(forksSlotEl));
 
   function collectTrailAndAltIds(
@@ -375,7 +343,8 @@ function initWanderPage(): void {
       hydrateForksSlot(nextForks);
       replaced = true;
 
-      renderBreadcrumb();
+      syncOnThisDayBanner();
+      syncShareButton();
 
       const arrived = newStops[0];
       if (arrived) {
@@ -466,7 +435,8 @@ function initWanderPage(): void {
       const nextForks = data.forksHtml ? parseElements(data.forksHtml) : [];
       hydrateForksSlot(nextForks);
 
-      renderBreadcrumb();
+      syncOnThisDayBanner();
+      syncShareButton();
 
       const arrived = newStops[0];
       if (arrived) {
@@ -596,7 +566,8 @@ function initWanderPage(): void {
       const nextForks = data.forksHtml ? parseElements(data.forksHtml) : [];
       hydrateForksSlot(nextForks);
 
-      renderBreadcrumb();
+      syncOnThisDayBanner();
+      syncShareButton();
 
       // Only scroll back to the top if the reader has scrolled down;
       // when already near the top, leave scrollY untouched so the Shuffle
@@ -671,26 +642,25 @@ function initWanderPage(): void {
       return;
     }
 
+    const shareEl = target.closest<HTMLButtonElement>("[data-wander-share]");
+    if (shareEl && !busy) {
+      const threadIds = getStops()
+        .map((el) => el.dataset.wanderStop ?? "")
+        .filter(Boolean);
+      if (threadIds.length > 0) {
+        void openWanderShareImage(threadIds, {
+          lang: lang || undefined,
+          returnFocus: shareEl,
+        });
+      }
+      return;
+    }
+
     const shuffleEl = target.closest<HTMLButtonElement>(
       "[data-wander-shuffle]",
     );
     if (shuffleEl && !busy) {
       void handleShuffle(shuffleEl);
-      return;
-    }
-
-    const jumpBtn = target.closest<HTMLButtonElement>("[data-wander-jump]");
-    if (jumpBtn) {
-      const stopId = jumpBtn.dataset.wanderJump;
-      const targetStop = getStops().find(
-        (el) => el.dataset.wanderStop === stopId,
-      );
-      if (targetStop) {
-        targetStop.scrollIntoView({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-          block: "start",
-        });
-      }
       return;
     }
 
